@@ -218,6 +218,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green);b
 /* nag / demo */
 .nag{background:var(--hi-l);border:1px solid #F1DE8A;border-radius:var(--r-m);padding:10px 14px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:.92rem}
 .demobar{background:var(--hi);color:var(--ink);padding:9px 16px;display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:.9rem;position:sticky;top:0;z-index:30}
+.trialbar{background:var(--forest);color:#fff}
+.trial-actions{display:flex;gap:8px;align-items:center}
+.trialbar .demobar-cta{background:var(--hi);color:var(--ink)}
+.trial-link{background:none;border:0;color:#fff;text-decoration:underline;font:600 .9rem var(--font);cursor:pointer;padding:6px}
 .demobar-cta{background:var(--ink);color:#fff;text-decoration:none;font-weight:650;padding:6px 12px;border-radius:6px}
 
 /* dialogs */
@@ -300,6 +304,10 @@ dialog[open]{animation:pop .18s ease-out}
 </style>
 </head>
 <body>
+<div id="trialBar" class="demobar trialbar" hidden>
+  <span id="trialText">Teste grátis</span>
+  <span class="trial-actions"><a id="trialBuy" class="demobar-cta" href="#" target="_top">Comprar</a><button type="button" class="trial-link" data-action="activate">Já comprei</button></span>
+</div>
 <div id="demoBar" class="demobar" hidden>
   <span>Você está na demonstração. Os dados são de exemplo e somem ao fechar a página.</span>
   <a id="demoBuy" class="demobar-cta" href="#" target="_top">Quero o CaixaPronto</a>
@@ -702,18 +710,33 @@ dialog[open]{animation:pop .18s ease-out}
 <!-- Ativação (versão hospedada) -->
 <dialog id="licenseDlg" class="sheet center">
   <form class="sheet-body" id="licenseForm" method="dialog" autocomplete="off">
-    <h2>Ativar o CaixaPronto</h2>
-    <p class="muted">Digite o código de acesso que você recebeu no e-mail da compra.</p>
+    <div class="sheet-head"><h2 style="margin:0">Ativar o CaixaPronto</h2><button type="button" class="icon-btn" id="licClose" data-close aria-label="Fechar" hidden>×</button></div>
+    <p class="muted">Digite o código de acesso que você recebeu no e-mail da compra. Tudo o que você já registrou continua salvo.</p>
     <label>Código de acesso<input id="licCode" required maxlength="40" autocapitalize="characters" placeholder="CAIXA-XXXX-XXXX"></label>
     <p class="form-msg" id="licMsg" role="alert"></p>
-    <div class="sheet-actions col"><button type="submit" class="btn wide">Ativar</button></div>
+    <div class="sheet-actions col"><button type="submit" class="btn wide">Ativar</button><a class="btn ghost wide" id="licBuy" href="#" target="_top">Ainda não comprei</a></div>
   </form>
+</dialog>
+
+<!-- Fim do teste grátis -->
+<dialog id="expiredDlg" class="sheet center">
+  <div class="sheet-body">
+    <svg class="welcome-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0B6E4F"/><path d="M16 24h32v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4z" fill="#fff"/><path d="M22 17h20l6 7H16z" fill="#FFD84D"/><path d="M25 37l5 5 9-10" stroke="#0B6E4F" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h2>Seu teste de 7 dias terminou</h2>
+    <p id="expiredSummary">Tudo o que você registrou está guardado neste aparelho.</p>
+    <p class="muted">Com o CaixaPronto completo você continua de onde parou, sem perder nada. Pagamento único, sem mensalidade, com 7 dias de garantia.</p>
+    <div class="sheet-actions col">
+      <a class="btn btn-new wide" id="expiredBuy" href="#" target="_top">Comprar o CaixaPronto</a>
+      <button type="button" class="btn ghost wide" data-action="activate">Já comprei: ativar com o código</button>
+      <button type="button" class="btn ghost wide" data-action="backup">Baixar uma cópia dos meus dados</button>
+    </div>
+  </div>
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="printArea" class="print-area"></div>
 <script>
-window.CP_CONFIG={"licenseHashes": ["d45549601739cd5207772d8316b36a5bcbeb689a4ed9e297b0dcef0a0253dc40"]};
+window.CP_CONFIG={"licenseHashes": ["d45549601739cd5207772d8316b36a5bcbeb689a4ed9e297b0dcef0a0253dc40"], "trialDays": 7, "buyUrl": "../#oferta"};
 'use strict';
 /* CaixaPronto 2.0 — app local, sem servidor. */
 const APP_VERSION = '2.0.0';
@@ -721,6 +744,7 @@ const CFG = Object.assign({
   demo: false,              // versão de demonstração (dados em memória)
   buyUrl: '#',              // link de compra exibido na demonstração
   licenseHashes: [],        // SHA-256 dos códigos de acesso (só vale na versão hospedada)
+  trialDays: 0,             // dias de teste grátis na versão hospedada (0 = sem teste)
   storageKey: 'caixapronto_v2'
 }, window.CP_CONFIG || {});
 
@@ -1424,7 +1448,45 @@ function needsLicense() {
   if (CFG.demo || !CFG.licenseHashes.length) return false;
   if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.|192\.168\.)/.test(location.hostname)) return false;
   if (!(window.crypto && crypto.subtle)) return false;
-  return !(db.license && CFG.licenseHashes.includes(db.license));
+  let saved = db.license; try { saved = saved || localStorage.getItem('caixapronto_lic'); } catch (e) {}
+  return !(saved && CFG.licenseHashes.includes(saved));
+}
+const TRIAL_KEY = 'caixapronto_trial';
+function trialInfo() {
+  let start = null; try { start = Number(localStorage.getItem(TRIAL_KEY)) || null; } catch (e) {}
+  if (!start) { start = Date.now(); try { localStorage.setItem(TRIAL_KEY, String(start)); } catch (e) {} }
+  const left = CFG.trialDays - Math.floor((Date.now() - start) / 864e5);
+  return { start, left, expired: left <= 0 };
+}
+async function activate(code) {
+  code = String(code || '').trim().toUpperCase().replace(/\s+/g, '');
+  if (!code) return false;
+  const h = await sha256(code);
+  if (!CFG.licenseHashes.includes(h)) return false;
+  db.license = h; try { localStorage.setItem('caixapronto_lic', h); } catch (e) {}
+  save(); return true;
+}
+function showTrial() {
+  const t = trialInfo();
+  ['#trialBuy', '#licBuy', '#expiredBuy'].forEach(s => { $(s).href = CFG.buyUrl; });
+  if (t.expired) {
+    $('#trialBar').hidden = true;
+    const n = db.entries.length;
+    $('#expiredSummary').textContent = n === 1 ? 'Seu lançamento, seus clientes e produtos estão guardados neste aparelho.' : n ? `Seus ${n} lançamentos, clientes e produtos estão guardados neste aparelho.` : 'O que você registrou está guardado neste aparelho.';
+    openDlg('#expiredDlg');
+    return false;
+  }
+  $('#trialBar').hidden = false;
+  $('#trialText').textContent = t.left === 1 ? 'Teste grátis: último dia' : `Teste grátis: faltam ${t.left} dias`;
+  return true;
+}
+function openActivate() {
+  $('#licClose').hidden = trialInfo().expired;
+  $('#licMsg').textContent = ''; openDlg('#licenseDlg'); setTimeout(() => $('#licCode').focus(), 60);
+}
+function unlocked() {
+  $('#trialBar').hidden = true; closeDlg('#expiredDlg'); closeDlg('#licenseDlg');
+  toast('CaixaPronto ativado. Obrigado pela compra!'); start2();
 }
 
 /* ---------- eventos ---------- */
@@ -1446,7 +1508,7 @@ function bind() {
       'new-product': () => openProduct(), 'new-client': () => openClient(),
       'month-prev': () => { ui.month = addYM(ui.month, -1); render(); }, 'month-next': () => { ui.month = addYM(ui.month, 1); render(); },
       'year-prev': () => { ui.year--; render(); }, 'year-next': () => { ui.year++; render(); },
-      'more': () => openDlg('#moreSheet'), 'backup': backup, 'nag-off': () => { sessionStorage.setItem('cp_nag_off', '1'); render(); },
+      'more': () => openDlg('#moreSheet'), 'activate': openActivate, 'backup': backup, 'nag-off': () => { sessionStorage.setItem('cp_nag_off', '1'); render(); },
       'export-csv': exportCSV, 'print-rmrb': printRMRB, 'print-dre': printDRE,
       'demo-load': () => loadDemo(false), 'demo-clear': clearDemo,
       'save-cats': () => { const clean = s => [...new Set(s.split('\n').map(x => x.trim()).filter(Boolean))]; const i = clean($('#catIn').value), o = clean($('#catOut').value); if (!i.length || !o.length) { toast('Deixe pelo menos uma categoria em cada lista.'); return; } db.categories = { in: i, out: o }; save(); toast('Categorias salvas.'); },
@@ -1483,13 +1545,13 @@ function bind() {
   });
   $('#wDemo').addEventListener('click', () => { closeDlg('#welcomeDlg'); loadDemo(false); });
   $('#welcomeDlg').addEventListener('cancel', ev => ev.preventDefault());
-  $('#licenseDlg').addEventListener('cancel', ev => ev.preventDefault());
+  $('#licenseDlg').addEventListener('cancel', ev => { if (trialInfo().expired || !CFG.trialDays) ev.preventDefault(); });
+  $('#expiredDlg').addEventListener('cancel', ev => ev.preventDefault());
   $('#licenseForm').addEventListener('submit', async ev => {
-    ev.preventDefault(); const code = $('#licCode').value.trim().toUpperCase().replace(/\s+/g, '');
-    const h = await sha256(code);
-    if (CFG.licenseHashes.includes(h)) { db.license = h; save(); closeDlg('#licenseDlg'); start2(); } else $('#licMsg').textContent = 'Código não reconhecido. Confira no e-mail da compra, com letras e traços.';
+    ev.preventDefault();
+    if (await activate($('#licCode').value)) unlocked(); else $('#licMsg').textContent = 'Código não reconhecido. Confira no e-mail da compra, com letras e traços.';
   });
-  $$('dialog').forEach(d => d.addEventListener('click', ev => { if (ev.target === d && d.id !== 'welcomeDlg' && d.id !== 'licenseDlg') d.close(); }));
+  $$('dialog').forEach(d => d.addEventListener('click', ev => { if (ev.target === d && d.id !== 'welcomeDlg' && d.id !== 'licenseDlg' && d.id !== 'expiredDlg') d.close(); }));
 }
 
 /* ---------- início ---------- */
@@ -1497,11 +1559,21 @@ function start2() {
   if (!db.business.onboarded && !CFG.demo) openDlg('#welcomeDlg');
   if (pendingToast) { toast(pendingToast); pendingToast = null; }
 }
+async function gate() {
+  if (!needsLicense()) return start2();
+  const code = new URLSearchParams(location.search).get('ativar');
+  if (code) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    if (await activate(code)) return unlocked();
+  }
+  if (!CFG.trialDays) { openActivate(); return; }
+  if (showTrial()) start2();
+}
 function init() {
   bind();
   if (CFG.demo) { $('#demoBar').hidden = /embed/.test(location.search); $('#demoBuy').href = CFG.buyUrl; loadDemo(true); }
   route();
-  if (needsLicense()) openDlg('#licenseDlg'); else start2();
+  gate();
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !CFG.demo) navigator.serviceWorker.register('sw.js').catch(() => {});
   if (navigator.storage && navigator.storage.persist && !CFG.demo) navigator.storage.persist().catch(() => {});
 }
