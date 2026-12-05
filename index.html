@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CaixaPronto · Controle financeiro do MEI no celular, sem mensalidade</title>
+<meta name="description" content="Registre vendas e despesas, controle as vendas a prazo, acompanhe o limite do MEI e gere o relatório mensal de receitas. App no celular e planilha, com pagamento único e sem cadastro.">
+<meta name="theme-color" content="#0B3B2C">
+<link rel="canonical" href="https://thiagoballeste.github.io/CaixaPronto/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CaixaPronto · O caixa do seu MEI organizado no celular">
+<meta property="og:description" content="Vendas, despesas, contas a receber, limite do MEI e relatório mensal. Pagamento único, sem mensalidade e sem cadastro.">
+<meta property="og:image" content="https://thiagoballeste.github.io/CaixaPronto/assets/img/og.png">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="app/icon-192.png">
+<link rel="preload" href="assets/fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/public-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Pixel do Meta / Google Analytics: cole aqui quando for anunciar (veja o Plano de Lançamento) -->
+<style>
+@font-face{font-family:"Bricolage Grotesque";font-weight:500;font-display:swap;src:url(assets/fonts/bricolage-grotesque-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Bricolage Grotesque";font-weight:700;font-display:swap;src:url(assets/fonts/bricolage-grotesque-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Bricolage Grotesque";font-weight:800;font-display:swap;src:url(assets/fonts/bricolage-grotesque-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Public Sans";font-weight:400;font-display:swap;src:url(assets/fonts/public-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Public Sans";font-weight:700;font-display:swap;src:url(assets/fonts/public-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Public Sans";font-style:italic;font-weight:400;font-display:swap;src:url(assets/fonts/public-sans-latin-400-italic.woff2) format("woff2")}
+:root{
+  --ink:#13221C;--ink-2:#3C4C45;--muted:#5C6B64;--forest:#0B3B2C;--green:#0B6E4F;--green-d:#084A36;
+  --mint:#EAF2EE;--mint-2:#D6E7DE;--hi:#FFD84D;--hi-l:#FFF3BF;--red:#B42318;--line:#D3DFD8;--paper:#FBFCFA;
+  --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;--body:"Public Sans",ui-sans-serif,system-ui,sans-serif;
+  --wrap:1160px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font:18px/1.6 var(--body);color:var(--ink);background:var(--paper)}
+img{max-width:100%;display:block}
+a{color:var(--green-d)}
+h1,h2,h3{font-family:var(--display);line-height:1.08;letter-spacing:-.025em;margin:0;color:var(--forest)}
+h2{font-size:clamp(2rem,4.2vw,3.1rem);font-weight:800;max-width:20ch}
+h3{font-size:1.35rem;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+p{margin:0 0 1em;max-width:62ch}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 24px}
+.lede{font-size:1.18rem;color:var(--ink-2)}
+:focus-visible{outline:3px solid var(--hi);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;padding:8px 12px;z-index:99}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:700 1.05rem/1 var(--body);text-decoration:none;border-radius:12px;padding:18px 26px;min-height:56px;border:0;cursor:pointer;transition:transform .15s,background .15s}
+.btn-buy{background:var(--hi);color:var(--ink);box-shadow:0 2px 0 #C9A300}
+.btn-buy:hover{background:#FFE170;transform:translateY(-1px)}
+.btn-line{background:transparent;color:var(--forest);box-shadow:inset 0 0 0 2px var(--forest)}
+.btn-line:hover{background:var(--mint)}
+.btn small{font-weight:400;opacity:.8}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:rgba(251,252,250,.92);backdrop-filter:blur(8px);border-bottom:1px solid transparent;transition:border-color .2s}
+.top.scrolled{border-color:var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font:800 1.25rem var(--display);color:var(--forest);text-decoration:none;letter-spacing:-.02em}
+.logo svg{width:34px;height:34px}
+.top nav{display:flex;gap:22px;align-items:center}
+.top nav a{text-decoration:none;color:var(--ink-2);font-size:.98rem}
+.top nav a:hover{color:var(--forest)}
+.top .btn{padding:11px 18px;min-height:44px;font-size:.95rem}
+
+/* hero */
+.hero{padding:56px 0 72px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(2.6rem,5.6vw,4.6rem);font-weight:800;max-width:13ch}
+.hero .lede{margin:24px 0 32px;max-width:36ch}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.assure{display:flex;gap:22px;flex-wrap:wrap;margin-top:26px;color:var(--muted);font-size:.95rem}
+.assure span{display:flex;align-items:center;gap:8px}
+.assure svg{width:18px;height:18px;flex:none;stroke:var(--green);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.stage{position:relative;display:flex;justify-content:center}
+.phone{position:relative;width:340px;height:700px;border-radius:52px;background:#0F1A16;padding:12px;box-shadow:0 40px 80px -30px rgba(11,59,44,.45),0 0 0 1px #2A3A33 inset;z-index:2}
+.phone::before{content:"";position:absolute;top:24px;left:50%;transform:translateX(-50%);width:90px;height:24px;border-radius:20px;background:#0F1A16;z-index:3}
+.phone .screen{width:100%;height:100%;border-radius:40px;overflow:hidden;background:#F2F5F3;position:relative;padding-top:38px}
+.phone iframe,.phone img{width:100%;height:100%;border:0;display:block;object-fit:cover;object-position:top}
+.phone .screen img{position:absolute;top:38px;left:0;right:0;bottom:0;height:calc(100% - 38px)}
+.phone iframe{position:absolute;top:38px;left:0;width:390px;height:788px;transform:scale(.81);transform-origin:0 0}
+.try-tag{text-decoration:none;position:absolute;z-index:4;right:-14px;bottom:110px;background:var(--hi);color:var(--ink);font:700 .9rem var(--body);padding:10px 14px;border-radius:12px;box-shadow:0 10px 24px -10px rgba(0,0,0,.35);transform:rotate(3deg);max-width:180px;line-height:1.25}
+.ruled-card{position:absolute;z-index:1;left:-30px;top:30px;width:230px;padding:20px 20px 24px 46px;background:#fff;border-radius:6px;transform:rotate(-6deg);box-shadow:0 18px 40px -20px rgba(0,0,0,.3);
+  background-image:linear-gradient(90deg,transparent 34px,#F2B8B0 34px,#F2B8B0 35.5px,transparent 35.5px),repeating-linear-gradient(#fff 0 27px,#C9DCEB 27px 28px);font:italic 1rem/28px var(--body);color:#46525A}
+.ruled-card s{color:#8C979D}
+.ruled-card b{display:block;font-style:normal;font-family:var(--display);color:var(--red);font-size:.95rem}
+
+/* bands */
+section{scroll-margin-top:80px}
+.band{padding:96px 0}
+.band-mint{background:var(--mint)}
+.band-forest{background:var(--forest);color:#DCEBE3}
+.band-forest h2,.band-forest h3{color:#fff}
+.band-forest .lede{color:#B9D3C5}
+.sec-head{margin-bottom:48px}
+.sec-head p{margin-top:16px}
+
+/* video */
+.video{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:var(--forest);box-shadow:0 30px 60px -30px rgba(11,59,44,.5)}
+.video iframe,.video video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-poster{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(180deg,rgba(11,59,44,.2),rgba(11,59,44,.75)),url(assets/img/desk_inicio.webp) center/cover;border:0;cursor:pointer;width:100%;font:inherit}
+.video-poster span{display:flex;align-items:center;gap:14px;font:700 1.2rem var(--display)}
+.video-poster i{width:76px;height:76px;border-radius:50%;background:var(--hi);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.video-poster i::after{content:"";border-left:22px solid var(--ink);border-top:14px solid transparent;border-bottom:14px solid transparent;margin-left:6px}
+
+/* notebook problem */
+.notebook{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
+.page{background:#fff;border-radius:8px;padding:34px 34px 30px 76px;position:relative;box-shadow:0 24px 50px -30px rgba(0,0,0,.35);
+  background-image:linear-gradient(90deg,transparent 54px,#F2B8B0 54px,#F2B8B0 56px,transparent 56px),repeating-linear-gradient(#fff 0 39px,#CFE0EC 39px 40px);background-position:0 18px}
+.page .row{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:baseline;min-height:120px;padding-top:4px}
+.page .num{font:800 3.2rem/80px var(--display);color:var(--forest);letter-spacing:-.04em;min-width:2.6ch}
+.page .num.red{color:var(--red)}
+.page .row p{margin:0;line-height:40px;font-size:1.05rem}
+.page .src{font-size:.82rem;color:var(--muted);line-height:40px;margin:0}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;counter-reset:s}
+.step{counter-increment:s;border-top:3px solid var(--forest);padding-top:22px}
+.step::before{content:counter(s);font:800 1rem var(--display);color:var(--green);display:block;margin-bottom:8px}
+.step p{color:var(--ink-2);margin-top:10px;font-size:1.02rem}
+
+/* features */
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;padding:56px 0;border-top:1px solid var(--line)}
+.feat:first-of-type{border-top:0}
+.feat.flip .feat-media{order:-1}
+.feat-copy p{color:var(--ink-2);margin-top:16px}
+.feat-copy ul{margin:18px 0 0;padding:0;list-style:none}
+.feat-copy li{padding:8px 0 8px 30px;position:relative;color:var(--ink-2);border-bottom:1px dashed var(--line)}
+.feat-copy li::before{content:"";position:absolute;left:4px;top:15px;width:12px;height:7px;border-left:2.5px solid var(--green);border-bottom:2.5px solid var(--green);transform:rotate(-45deg)}
+.feat-media{display:flex;justify-content:center;background:var(--mint);border-radius:28px;padding:40px 24px 0;overflow:hidden;max-height:520px}
+.feat-media img{width:300px;border-radius:30px 30px 0 0;box-shadow:0 -2px 0 8px #0F1A16,0 20px 50px -20px rgba(0,0,0,.4);margin-top:8px}
+.feat-media.desk{padding:36px 0 0 36px;justify-content:flex-start}
+.feat-media.desk img{width:auto;max-width:none;height:430px;border-radius:12px 0 0 0;box-shadow:0 20px 50px -20px rgba(0,0,0,.35)}
+.feat.flip .feat-media.desk{padding:36px 36px 0 0;justify-content:flex-end}
+.feat.flip .feat-media.desk img{border-radius:0 12px 0 0}
+.law{display:inline-block;margin-top:14px;font-size:.88rem;color:var(--muted)}
+
+/* compare */
+.compare{width:100%;border-collapse:collapse;font-size:1rem;background:#fff;border-radius:16px;overflow:hidden}
+.compare th,.compare td{padding:16px 14px;text-align:center;border-bottom:1px solid var(--line)}
+.compare th{font:700 1rem var(--display);color:var(--forest);background:#F5F8F6;vertical-align:bottom}
+.compare td:first-child,.compare th:first-child{text-align:left;width:32%}
+.compare .us{background:var(--hi-l)}
+.compare th.us{background:var(--hi);color:var(--ink)}
+.y,.n,.m{font-weight:700}
+.y{color:var(--green)}.n{color:#A8B3AE}.m{color:#8A5A00;font-weight:400;font-size:.92rem}
+.table-scroll{overflow-x:auto;border-radius:16px;box-shadow:0 20px 50px -35px rgba(0,0,0,.35)}
+
+/* who */
+.who{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.who span{background:#fff;border:1px solid var(--line);border-radius:40px;padding:9px 16px;font-size:.98rem}
+
+/* offer */
+.offer{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:stretch}
+.offer-list{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:32px}
+.offer-list h3{margin-bottom:18px}
+.offer-list .it{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:14px 0;border-top:1px solid rgba(255,255,255,.12)}
+.offer-list .it:first-of-type{border-top:0}
+.offer-list .it b{color:#fff;display:block}
+.offer-list .it span{color:#B9D3C5;font-size:.95rem}
+.offer-list svg{width:22px;height:22px;stroke:var(--hi);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin-top:3px}
+.price-card{background:#fff;color:var(--ink);border-radius:24px;padding:36px 32px;display:flex;flex-direction:column}
+.price-card .was{color:var(--muted);font-size:.98rem}
+.price-card .now{font:800 4.4rem/1 var(--display);color:var(--forest);letter-spacing:-.04em;margin:8px 0 4px}
+.price-card .now small{font-size:1.6rem;vertical-align:.9em;margin-right:4px;letter-spacing:0}
+.price-card .terms{color:var(--muted);font-size:.95rem}
+.price-card .btn{width:100%;margin:24px 0 14px}
+.price-card .pay{font-size:.88rem;color:var(--muted);text-align:center}
+.guarantee{display:flex;gap:16px;align-items:flex-start;margin-top:auto;padding-top:22px;border-top:1px solid var(--line)}
+.seal{flex:none;width:64px;height:64px;border-radius:50%;border:2.5px solid var(--green);display:grid;place-items:center;font:800 1.3rem/1 var(--display);color:var(--green);text-align:center}
+.seal small{display:block;font-size:.6rem;font-weight:700;letter-spacing:.02em}
+.guarantee p{font-size:.92rem;margin:0;color:var(--ink-2)}
+
+/* faq */
+.faq{max-width:800px}
+.faq details{border-bottom:1px solid var(--line);padding:4px 0}
+.faq summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font:700 1.12rem var(--display);color:var(--forest);position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;right:8px;top:28px;width:10px;height:10px;border-right:2.5px solid var(--green);border-bottom:2.5px solid var(--green);transform:rotate(45deg);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(-135deg);top:32px}
+.faq details p{color:var(--ink-2);padding-bottom:12px}
+
+/* final + footer */
+.final{text-align:left}
+.final .wrap{display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap}
+footer{padding:48px 0 110px;font-size:.92rem;color:var(--muted);border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer a{color:var(--muted)}
+footer nav{display:flex;gap:18px;flex-wrap:wrap}
+
+/* sticky mobile cta */
+.mbar{display:none}
+
+@media (max-width:960px){
+  .hero .wrap,.notebook,.feat,.offer{grid-template-columns:1fr}
+  .hero{padding:28px 0 56px}
+  .stage{margin-top:12px}
+  .feat.flip .feat-media{order:0}
+  .feat{gap:28px;padding:44px 0}
+  .steps{grid-template-columns:1fr}
+  .top nav a:not(.btn){display:none}
+  .ruled-card{left:0;width:200px;font-size:.9rem;top:40px}
+}
+@media (max-width:600px){
+  body{font-size:17px}
+  .band{padding:68px 0}
+  .wrap{padding:0 20px}
+  .phone{width:270px;height:560px;border-radius:44px;padding:10px}
+  .phone .screen{border-radius:34px}
+  .ruled-card{display:none}
+  .try-tag{right:0;bottom:60px}
+  .cta-row .btn{width:100%}
+  .page{padding:26px 20px 24px 64px;background-position:0 12px}
+  .page .num{font-size:2.5rem}
+  .page .row{min-height:0;gap:14px;grid-template-columns:1fr}
+  .page .num{line-height:56px}
+  .feat-media{padding:28px 16px 0;max-height:440px}
+  .feat-media img{width:250px}
+  .feat-media.desk{padding:24px 0 0 20px}
+  .feat-media.desk img{height:320px}
+  .price-card .now{font-size:3.6rem}
+  .compare{font-size:.9rem}
+  .compare th,.compare td{padding:12px 8px}
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));gap:12px;align-items:center;transform:translateY(110%);transition:transform .25s}
+  .mbar.show{transform:none}
+  .mbar div{flex:1;font-size:.85rem;line-height:1.25;color:var(--muted)}
+  .mbar b{display:block;color:var(--forest);font:800 1.25rem var(--display)}
+  .mbar .btn{padding:12px 18px;min-height:48px;font-size:1rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="CaixaPronto, início">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0B6E4F"/><path d="M16 24h32v24a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4z" fill="#fff"/><path d="M22 17h20l6 7H16z" fill="#FFD84D"/><path d="M25 37l5 5 9-10" stroke="#0B6E4F" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      CaixaPronto
+    </a>
+    <nav aria-label="Seções">
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#recursos">Recursos</a>
+      <a href="#perguntas">Perguntas</a>
+      <a class="btn btn-buy" href="#oferta">Comprar</a>
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo">
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>O caixa do seu MEI organizado no celular.</h1>
+      <p class="lede">Registre vendas e despesas em segundos, saiba quem está devendo, acompanhe o limite de faturamento e tenha o relatório mensal do MEI pronto para imprimir. Pagamento único, sem mensalidade.</p>
+      <div class="cta-row">
+        <a class="btn btn-buy" href="#oferta" data-track="hero_buy">Quero o CaixaPronto</a>
+        <a class="btn btn-line" href="demo/" target="_blank" rel="noopener" data-track="hero_demo">Testar a demonstração</a>
+      </div>
+      <div class="assure">
+        <span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Sem cadastro e sem senha</span>
+        <span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Seus dados ficam no seu aparelho</span>
+        <span><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>7 dias de garantia</span>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="phone">
+        <div class="screen" id="phoneScreen">
+          <img src="assets/img/inicio.webp" alt="Tela inicial do CaixaPronto com lucro do mês, vendas, despesas e saldo em caixa" width="390" height="844" fetchpriority="high">
+        </div>
+      </div>
+      <a class="try-tag" href="demo/" target="_blank" rel="noopener" id="tryTag">Toque e teste: é o app de verdade</a>
+    </div>
+  </div>
+</section>
+
+<section class="band band-mint" id="video">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Veja o CaixaPronto funcionando</h2>
+      <p class="lede">Do primeiro lançamento ao relatório do mês, em poucos minutos.</p>
+    </div>
+    <div class="video" id="videoBox">
+      <button class="video-poster" type="button" id="videoPlay" aria-label="Assistir ao vídeo de apresentação"><span><i></i>Assistir ao vídeo</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="problema">
+  <div class="wrap notebook">
+    <div>
+      <h2>Trabalhar o mês inteiro e não saber quanto sobrou.</h2>
+      <p class="lede" style="margin-top:20px">É a situação mais comum entre quem empreende sozinho. O dinheiro do negócio se mistura com o de casa, as vendas a prazo ficam na memória e o limite do MEI só vira preocupação quando já passou.</p>
+      <p class="lede">O problema não é falta de esforço. É falta de uma ferramenta simples, que caiba na rotina e mostre a resposta sem fazer conta.</p>
+    </div>
+    <div class="page" role="list" aria-label="Dados sobre a gestão financeira dos pequenos negócios">
+      <div class="row" role="listitem"><span class="num">25%</span><p>dos pequenos negócios ainda controlam o dinheiro em caderno, e 10% não controlam nada.</p></div>
+      <div class="row" role="listitem"><span class="num red">61%</span><p>dos empreendedores pagam contas da empresa com a conta pessoal.</p></div>
+      <div class="row" role="listitem"><span class="num">54%</span><p>dos MEIs já deixaram de pagar o DAS em algum momento.</p></div>
+      <p class="src">Fontes: Sebrae, pesquisa Hábitos Financeiros 2025, e Guia de Gestão Financeira para MEI (pesquisa de 2021).</p>
+    </div>
+  </div>
+</section>
+
+<section class="band band-mint" id="como-funciona">
+  <div class="wrap">
+    <div class="sec-head"><h2>Cinco minutos por dia resolvem</h2></div>
+    <div class="steps">
+      <div class="step"><h3>Registre</h3><p>Vendeu? Toque em + e digite o valor. Comprou material? O mesmo botão. Vendas a prazo e boletos ficam agendados com data de vencimento.</p></div>
+      <div class="step"><h3>Acompanhe</h3><p>A tela inicial mostra o lucro do mês, o saldo em caixa, quem está devendo, o que vence nos próximos dias e quanto falta para o limite do MEI.</p></div>
+      <div class="step"><h3>Decida</h3><p>Descubra quais produtos dão lucro, se o seu preço cobre os custos e quanto pode retirar sem apertar o caixa do mês seguinte.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="recursos">
+  <div class="wrap">
+    <div class="feat">
+      <div class="feat-copy">
+        <h2>Contas a receber com data, valor e cobrança pronta</h2>
+        <p class="lede">Venda a prazo vai para contas a receber com o vencimento. No dia, o app avisa, e um toque abre o WhatsApp do cliente com uma mensagem educada já escrita.</p>
+        <ul><li>Contas a pagar e a receber, atrasadas em destaque</li><li>Parcelas e contas mensais repetidas com um toque</li><li>Quanto cada cliente comprou e quanto deve</li></ul>
+      </div>
+      <div class="feat-media"><img src="assets/img/contas.webp" alt="Tela de contas a receber com botão de cobrança pelo WhatsApp" loading="lazy" width="390" height="844"></div>
+    </div>
+    <div class="feat flip">
+      <div class="feat-copy">
+        <h2>O limite do MEI sob controle, já com as regras de 2027</h2>
+        <p class="lede">Veja quanto faturou no ano, quanto ainda pode faturar, a previsão de fechamento no ritmo atual e a média mensal que mantém você dentro do teto.</p>
+        <ul><li>R$ 81 mil em 2026, R$ 110 mil em 2027 e R$ 140 mil a partir de 2028</li><li>Limite proporcional no ano de abertura do MEI</li><li>DAS do ano mês a mês e lembrete da declaração anual</li></ul>
+        <span class="law">Limites conforme a Lei Complementar nº 238/2026.</span>
+      </div>
+      <div class="feat-media"><img src="assets/img/mei.webp" alt="Tela Meu MEI com limite de faturamento, previsão do ano e controle do DAS" loading="lazy" width="390" height="844"></div>
+    </div>
+    <div class="feat">
+      <div class="feat-copy">
+        <h2>Relatório Mensal de Receitas Brutas em um clique</h2>
+        <p class="lede">Todo MEI deve preencher esse relatório mês a mês e guardar com as notas fiscais. O CaixaPronto monta no modelo oficial, separando comércio, indústria e serviços, com e sem nota.</p>
+        <ul><li>Resultado do período com despesas por categoria</li><li>Imprimir ou salvar em PDF para o contador</li><li>Exportação para Excel e Google Planilhas</li></ul>
+      </div>
+      <div class="feat-media desk"><img src="assets/img/desk_relatorios.webp" alt="Tela de relatórios no computador com resultado do período e relatório mensal do MEI" loading="lazy" width="1600" height="1007"></div>
+    </div>
+    <div class="feat flip">
+      <div class="feat-copy">
+        <h2>O preço certo, sem trabalhar de graça</h2>
+        <p class="lede">Informe o custo, a taxa da maquininha, as despesas fixas e o lucro que você quer. A calculadora mostra o preço sugerido e o lucro real do preço que você cobra hoje.</p>
+        <ul><li>Margem de cada produto na lista</li><li>Estoque com aviso de reposição</li><li>Venda vinculada ao produto baixa o estoque sozinha</li></ul>
+      </div>
+      <div class="feat-media desk"><img src="assets/img/desk_precos.webp" alt="Calculadora de preço com preço sugerido e lucro por unidade" loading="lazy" width="1600" height="1007"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band band-mint" id="comparar">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Por que não uma planilha qualquer ou um app com mensalidade?</h2>
+      <p class="lede">Cada opção tem seu lugar. O CaixaPronto foi feito para quem quer o essencial do MEI no celular, pagando uma vez.</p>
+    </div>
+    <div class="table-scroll">
+      <table class="compare">
+        <thead><tr><th scope="col"></th><th scope="col">Caderno</th><th scope="col">Planilha comum</th><th scope="col">App com mensalidade</th><th scope="col" class="us">CaixaPronto</th></tr></thead>
+        <tbody>
+          <tr><td>Quanto custa</td><td>Quase nada</td><td>Grátis a R$ 50</td><td>R$ 20 a R$ 60 por mês</td><td class="us"><b>R$ 37, uma vez</b></td></tr>
+          <tr><td>Fácil de usar no celular</td><td class="y">Sim</td><td class="n">Não</td><td class="y">Sim</td><td class="us y">Sim</td></tr>
+          <tr><td>Lucro e saldo calculados sozinhos</td><td class="n">Não</td><td class="y">Sim</td><td class="y">Sim</td><td class="us y">Sim</td></tr>
+          <tr><td>Contas a receber com cobrança pelo WhatsApp</td><td class="n">Não</td><td class="n">Não</td><td class="m">Alguns</td><td class="us y">Sim</td></tr>
+          <tr><td>Limite do MEI com previsão do ano</td><td class="n">Não</td><td class="m">Alguns</td><td class="m">Alguns</td><td class="us y">Sim</td></tr>
+          <tr><td>Relatório mensal do MEI no modelo oficial</td><td class="n">Não</td><td class="m">Alguns</td><td class="m">Alguns</td><td class="us y">Sim</td></tr>
+          <tr><td>Funciona sem internet e sem cadastro</td><td class="y">Sim</td><td class="y">Sim</td><td class="n">Não</td><td class="us y">Sim</td></tr>
+          <tr><td>Sincroniza vários aparelhos sozinho</td><td class="n">Não</td><td class="m">Se for online</td><td class="y">Sim</td><td class="us m">Por backup</td></tr>
+          <tr><td>Emite nota fiscal</td><td class="n">Não</td><td class="n">Não</td><td class="m">Alguns</td><td class="us n">Não</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 style="margin-top:56px">Feito para quem trabalha sozinho ou com pouca gente</h3>
+    <div class="who">
+      <span>Confeitaria e marmitas</span><span>Manicure, cabelo e estética</span><span>Revenda e loja virtual</span><span>Assistência técnica</span><span>Costura e artesanato</span><span>Eletricista e reparos</span><span>Entregas e transporte</span><span>Aulas e serviços</span>
+    </div>
+  </div>
+</section>
+
+<section class="band band-forest" id="oferta">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Tudo o que você recebe</h2>
+      <p class="lede">Acesso imediato por e-mail depois da confirmação do pagamento.</p>
+    </div>
+    <div class="offer">
+      <div class="offer-list">
+        <div class="it"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><div><b>App CaixaPronto para celular e computador</b><span>Instala na tela inicial, funciona sem internet. Vendas, despesas, contas a pagar e receber, produtos, clientes, limite do MEI, DAS e relatórios.</span></div></div>
+        <div class="it"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><div><b>Planilha CaixaPronto</b><span>Para Excel, LibreOffice e Google Planilhas, com painel, limite do MEI, estoque, precificação e relatório mensal.</span></div></div>
+        <div class="it"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><div><b>Guia passo a passo em PDF</b><span>Da instalação à rotina de 5 minutos, com tudo sobre limite, DAS e declaração anual.</span></div></div>
+        <div class="it"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><div><b>Atualizações sem custo</b><span>Quando as regras do MEI mudarem, a nova versão chega no seu e-mail.</span></div></div>
+        <div class="it"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg><div><b>Suporte por e-mail</b><span>Dúvida de uso respondida em até 2 dias úteis.</span></div></div>
+      </div>
+      <div class="price-card">
+        <span class="was" data-price-note>Preço de lançamento para as primeiras 100 vendas. Depois, R$ 47.</span>
+        <div class="now"><small>R$</small><span data-price>37</span></div>
+        <span class="terms">Pagamento único. Sem mensalidade. Pix ou cartão em até 3x.</span>
+        <a class="btn btn-buy" href="#" data-checkout data-track="offer_buy">Comprar agora</a>
+        <span class="pay">Compra processada com segurança pela Kiwify.</span>
+        <div class="guarantee">
+          <div class="seal">7<small>DIAS</small></div>
+          <p><b>Garantia incondicional de 7 dias.</b> Se não for para você, peça o reembolso dentro de 7 dias e devolvemos 100% do valor, sem perguntas.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="perguntas">
+  <div class="wrap">
+    <div class="sec-head"><h2>Perguntas frequentes</h2></div>
+    <div class="faq">
+      <details><summary>Preciso pagar todo mês?</summary><p>Não. Você paga uma vez e usa por quanto tempo quiser, incluindo as atualizações.</p></details>
+      <details><summary>Funciona no meu celular?</summary><p>Funciona em Android e iPhone pelo navegador, e pode ser instalado na tela inicial como um aplicativo. No computador, funciona no Chrome, Edge, Firefox e Safari. Antes de comprar, teste a demonstração no seu celular.</p></details>
+      <details><summary>Meus dados ficam guardados onde?</summary><p>No seu próprio aparelho. Não há cadastro, senha ou servidor guardando suas vendas. Por isso o app tem um botão de backup: você baixa uma cópia e guarda no Drive, no e-mail ou no WhatsApp. O app lembra quando o backup estiver atrasado.</p></details>
+      <details><summary>Consigo usar no celular e no computador ao mesmo tempo?</summary><p>Sim, mas eles não se sincronizam sozinhos. Use um como principal e passe os dados para o outro com o backup, em poucos segundos.</p></details>
+      <details><summary>Não sou MEI. Serve para mim?</summary><p>Serve para autônomos e pequenos negócios em geral. Basta desmarcar a opção de MEI e o app esconde o limite e o DAS.</p></details>
+      <details><summary>O CaixaPronto emite nota fiscal ou paga o DAS?</summary><p>Não. Ele organiza o dinheiro, calcula o lucro, acompanha o limite e monta os relatórios. A nota fiscal continua sendo emitida no sistema da prefeitura ou no Emissor Nacional, e o DAS no Portal do Empreendedor.</p></details>
+      <details><summary>Substitui o contador?</summary><p>Não. O CaixaPronto mostra a realidade do seu caixa para você decidir o dia a dia, e deixa os números organizados para quando precisar de um contador.</p></details>
+      <details><summary>Como recebo depois de pagar?</summary><p>No e-mail da compra chegam o link do app, o código de acesso e os arquivos para baixar. No Pix, a liberação costuma levar poucos minutos.</p></details>
+      <details><summary>E se eu não gostar?</summary><p>Você tem 7 dias para pedir o reembolso pela própria Kiwify, com devolução integral.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band band-mint final">
+  <div class="wrap">
+    <div>
+      <h2>Comece hoje e feche o mês sabendo quanto sobrou.</h2>
+      <p class="lede" style="margin-top:16px">R$ <span data-price>37</span>, uma vez. Teste por 7 dias sem risco.</p>
+    </div>
+    <div class="cta-row">
+      <a class="btn btn-buy" href="#" data-checkout data-track="final_buy">Quero o CaixaPronto</a>
+      <a class="btn btn-line" href="demo/" target="_blank" rel="noopener">Testar antes</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <b style="color:var(--forest)">CaixaPronto</b> · ferramenta de organização financeira para pequenos negócios.<br>
+      <span data-legal>Vendido por [seu nome ou razão social] · [CPF/CNPJ] · Florianópolis/SC</span>
+    </div>
+    <nav aria-label="Informações">
+      <a href="termos.html">Termos de uso</a>
+      <a href="privacidade.html">Privacidade</a>
+      <a href="#" data-support>Contato</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="mbar" id="mbar" aria-hidden="true">
+  <div><b>R$ <span data-price>37</span></b>pagamento único · 7 dias de garantia</div>
+  <a class="btn btn-buy" href="#" data-checkout data-track="bar_buy">Comprar</a>
+</div>
+
+<script>
+/* ===== CONFIGURAÇÃO: troque estes valores antes de publicar ===== */
+const SITE = {
+  checkout: "https://pay.kiwify.com.br/SEU-LINK",   // link do checkout da Kiwify
+  price: "37",                                       // preço atual
+  priceNote: "Preço de lançamento para as primeiras 100 vendas. Depois, R$ 47.", // deixe "" quando acabar o lançamento
+  youtube: "",                                       // ID do vídeo no YouTube (ex.: dQw4w9WgXcQ) ou deixe vazio
+  videoFile: "assets/video/caixapronto.mp4",         // ou um MP4 nesta pasta
+  support: "mailto:contato@caixapronto.com.br",      // e-mail ou link do WhatsApp de suporte
+  legal: ""                                          // ex.: "Vendido por Thiago Balleste · CNPJ 00.000.000/0001-00 · Florianópolis/SC"
+};
+/* ================================================================ */
+(function () {
+  const utm = location.search.replace(/^\?/, "");
+  const co = SITE.checkout + (utm ? (SITE.checkout.includes("?") ? "&" : "?") + utm : "");
+  document.querySelectorAll("[data-checkout]").forEach(a => a.href = co);
+  document.querySelectorAll("[data-price]").forEach(s => s.textContent = SITE.price);
+  const note = document.querySelector("[data-price-note]"); if (note) { note.textContent = SITE.priceNote; note.hidden = !SITE.priceNote; }
+  document.querySelectorAll("[data-support]").forEach(a => a.href = SITE.support);
+  if (SITE.legal) document.querySelectorAll("[data-legal]").forEach(s => s.textContent = SITE.legal);
+
+  // vídeo: só carrega quando a pessoa clica (página mais rápida)
+  document.getElementById("videoPlay").addEventListener("click", () => {
+    const box = document.getElementById("videoBox");
+    box.innerHTML = SITE.youtube
+      ? `<iframe src="https://www.youtube-nocookie.com/embed/${SITE.youtube}?autoplay=1&rel=0" title="Vídeo do CaixaPronto" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`
+      : `<video src="${SITE.videoFile}" controls autoplay playsinline></video>`;
+  });
+
+  // no computador, o celular do topo vira a demonstração de verdade
+  if (matchMedia("(min-width: 961px)").matches) {
+    const scr = document.getElementById("phoneScreen");
+    const f = document.createElement("iframe");
+    f.title = "Demonstração do CaixaPronto"; f.src = "demo/?embed=1";
+    f.style.opacity = "0"; f.style.transition = "opacity .4s";
+    f.onload = () => { f.style.opacity = "1"; };
+    scr.appendChild(f);
+    document.getElementById("tryTag").textContent = "Pode clicar: é o app de verdade, com dados de exemplo";
+    document.getElementById("tryTag").removeAttribute("href");
+  }
+
+  const top = document.getElementById("top"), bar = document.getElementById("mbar"), offer = document.getElementById("oferta");
+  addEventListener("scroll", () => {
+    top.classList.toggle("scrolled", scrollY > 10);
+    const o = offer.getBoundingClientRect();
+    bar.classList.toggle("show", scrollY > 700 && !(o.top < innerHeight && o.bottom > 0));
+  }, { passive: true });
+
+  // eventos para o Pixel/Analytics, se instalados
+  document.querySelectorAll("[data-track]").forEach(el => el.addEventListener("click", () => {
+    const ev = el.dataset.track;
+    if (window.fbq && /buy/.test(ev)) fbq("track", "InitiateCheckout");
+    if (window.gtag) gtag("event", ev);
+  }));
+})();
+</script>
+</body>
+</html>
